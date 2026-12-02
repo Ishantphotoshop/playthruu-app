@@ -450,17 +450,6 @@ ul { list-style: none; margin: 0; padding: 0; }
      that instant. Hidden here the same way .view-body's is. */
   scrollbar-width: none; -ms-overflow-style: none;
 }
-/* Android Chrome's Desktop site mode exposes a wide virtual viewport even
-   though the physical display is still a phone. The small script in
-   index.html adds this class only for that mismatch. Zoom gives #app a
-   phone-sized layout coordinate system, then paints it across the actual
-   virtual viewport instead of leaving a tiny 560px desktop column. */
-html.phone-desktop-mode #app {
-  width: calc(100% / var(--phone-desktop-scale));
-  max-width: none;
-  margin: 0;
-  zoom: var(--phone-desktop-scale);
-}
 #app::-webkit-scrollbar { display: none; }
 /* Each history entry's screen lives in its own .page (see router.js), so
    Back can put a screen back exactly as it was left. display: contents
