@@ -5,12 +5,14 @@
 // also has the side effect of dropping every old "questlog-*" cache on
 // people's phones, which is exactly right: those held Questlog-branded
 // assets that no longer exist.
-const CACHE_VERSION = 'playthruu-v526';
+const CACHE_VERSION = 'playthruu-v528';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
   './css/styles.css',
+  './fonts/manrope-variable.ttf',
+  './fonts/unbounded-variable.ttf',
   './js/app.js',
   './js/config.js',
   './js/supabase-client.js',

@@ -6,8 +6,6 @@
 <title>Playthruu — your gaming diary</title>
 <meta name="description" content="Log, rate, and review the games you play. Follow friends and see what they're playing.">
 <meta name="theme-color" content="#000000">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Manrope: the app's general UI font (--font-display/--font-body),
      everywhere except the "PlayThruu" wordmark. No italic weights
      requested — Manrope doesn't ship a true italic on Google Fonts, so
@@ -20,7 +18,6 @@
      version of the body text. --font-brand is the only thing that
      references it, so swapping it again later only means changing this
      line + that one variable. -->
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@700;800&family=EB+Garamond:wght@600&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -28,6 +25,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Playthruu">
 <link rel="stylesheet" href="css/styles.css">
+<script>
+  // The brand and interface fonts are bundled with the app rather than loaded
+  // from Google. Keep the launch screen in place until their local files are
+  // usable, so no screen ever first paints in a fallback font and then jumps.
+  // Two seconds is only a safety net for a damaged cache; normal launches use
+  // the cached local fonts and resolve almost immediately.
+  window.__playthruuFontsReady = Promise.race([
+    Promise.all([
+      document.fonts.load('700 1em "Unbounded"'),
+      document.fonts.load('400 1em "Manrope"'),
+    ]),
+    new Promise((resolve) => setTimeout(resolve, 2000)),
+  ]);
+</script>
 <script>
   // Playthruu deliberately has no vibration feedback. This is installed
   // before the application modules load, so every web haptic call is a
@@ -86,11 +97,14 @@
 <script>
   (function () {
     var done = false;
-    window.__hideBoot = function () {
+    var finish = function () {
       if (done) return;
       done = true;
       var o = document.getElementById('boot-overlay');
       if (o) o.remove();
+    };
+    window.__hideBoot = function () {
+      window.__playthruuFontsReady.then(finish, finish);
     };
     setTimeout(window.__hideBoot, 1000);
   })();

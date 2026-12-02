@@ -30,6 +30,21 @@
    mistaken for it, and a destructive action that looks like the
    primary action is a real failure, not a cosmetic one.
    ============================================================ */
+@font-face {
+  font-family: 'Manrope';
+  src: url('../fonts/manrope-variable.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Unbounded';
+  src: url('../fonts/unbounded-variable.ttf') format('truetype');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: block;
+}
+
 :root {
   /* --- foundation: navy, six steps of elevation ---
      Three of these are the palette exactly — #000814 as the page,
