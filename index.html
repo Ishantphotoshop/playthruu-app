@@ -37,12 +37,39 @@
   })();
 </script>
 <script>
+  // Chrome's "Desktop site" mode on Android ignores the mobile viewport and
+  // gives the page a large virtual desktop canvas. The app is deliberately
+  // capped to phone width, so it then renders as a tiny centred column. On a
+  // touch phone only, detect that mismatch and let CSS map the app back to the
+  // device's real screen width. Real desktop windows never meet this test.
+  (() => {
+    const root = document.documentElement;
+    const fitDesktopMode = () => {
+      const physicalWidth = screen.width || innerWidth;
+      const scale = innerWidth / Math.max(1, physicalWidth);
+      const isPhone = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 600;
+      const on = isPhone && scale > 1.25;
+      root.classList.toggle('phone-desktop-mode', on);
+      root.style.setProperty('--phone-desktop-scale', on ? String(scale) : '1');
+      root.style.setProperty('--app-h', (on ? innerHeight / scale : innerHeight) + 'px');
+    };
+    fitDesktopMode();
+    addEventListener('resize', fitDesktopMode);
+    addEventListener('orientationchange', () => setTimeout(fitDesktopMode, 300));
+  })();
+</script>
+<script>
   // The real visible height, as a CSS variable. 100vh / 100dvh are wrong in
   // some Android WebViews (they include the system bars), which made the
   // app taller than the screen: scrolling stopped with the last rows still
   // under the tab bar. window.innerHeight is what is actually on screen.
   (() => {
-    const set = () => document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+    const set = () => {
+      const root = document.documentElement;
+      if (!root.classList.contains('phone-desktop-mode')) {
+        root.style.setProperty('--app-h', window.innerHeight + 'px');
+      }
+    };
     set();
     addEventListener('resize', set);
     addEventListener('orientationchange', () => setTimeout(set, 300));
