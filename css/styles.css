@@ -6327,6 +6327,59 @@ a.gd-credit__name { text-decoration: none; }
   .set-group__chev { transition: none; }
 }
 
+/* ---- settings: Instagram-inspired settings and activity -------------
+   A settings page is scanned, not filled in all at once. These rules replace
+   heavy form cards with Instagram-like sections: a search field, a quiet
+   account hub, short headings and simple divided rows. The existing forms,
+   switches and actions keep their original IDs and behavior. */
+.settings2 { padding-top: 10px; }
+.settings-search {
+  display: flex; align-items: center; gap: 10px; height: 42px;
+  padding: 0 13px; margin: 0 0 18px; border-radius: 11px;
+  background: var(--surface-raised); color: var(--ink-faint);
+}
+.settings-search svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.settings-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--ink); font: 500 14px var(--font-body); }
+.settings-search input::placeholder { color: var(--ink-faint); }
+.set-account { padding: 0 2px 17px; margin: 0; border-bottom: 0; }
+.set-account__avatar { width: 54px; height: 54px; }
+.set-account__name { font-size: 16px; }
+.set-account__handle { font-size: 12.5px; }
+.set-account__photo { color: var(--accent-bright); font-weight: 700; }
+.settings-account-hub {
+  display: flex; align-items: center; gap: 12px; min-height: 76px;
+  padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); color: var(--ink);
+}
+.settings-account-hub__mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--bg); font-family: var(--font-brand); font-size: 16px; font-weight: 800; }
+.settings-account-hub span:nth-child(2) { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.settings-account-hub b { font-size: 14px; }
+.settings-account-hub small { color: var(--ink-dim); font-size: 11.5px; line-height: 1.35; }
+.settings-account-hub__chev { color: var(--ink-faint); font-size: 24px; }
+.settings2 .set-group__title,
+.settings2 .set-group__toggle { margin-top: 27px; margin-bottom: 7px; padding: 0 2px; color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.settings2 .set-group__title--danger { color: var(--danger); }
+.settings2 .set-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.settings2 .set-card--pad { padding: 0; }
+.settings2 .set-form { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
+.settings2 .set-field { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.settings2 .set-field__label { margin-bottom: 7px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.settings2 .set-field input,
+.settings2 .set-field textarea,
+.settings2 .set-field select { border-radius: 9px; border-color: var(--line); background: var(--surface); }
+.settings2 .set-form .btn { margin-top: 13px; }
+.settings2 .set-toggle { padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 0; }
+.settings2 .set-toggle:last-of-type { border-bottom: 1px solid var(--line); }
+.settings2 .set-group__toggle { min-height: 0; }
+.settings2 .set-collapse { margin-top: 1px; }
+.settings2 .set-collapse .set-card { border: 0; }
+.settings2 .set-rowbtn { padding: 15px 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
+.settings2 .set-hint { padding: 10px 0 0; font-size: 11.5px; }
+.settings2 .favorites-list,
+.settings2 #connected-accounts-list,
+.settings2 #moderation-list { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.settings2 [hidden] { display: none !important; }
+
 /* ==== chat: typing, receipts, voice notes, in-thread search ========== */
 
 /* Typing sits below the last message rather than inside the list, so an

@@ -1,6 +1,6 @@
 import * as api from '../api.js';
 import { state } from '../state.js';
-import { topBar, navBar, avatarImg, combinedGameResults, wireCombinedGameResults, iconCamera, iconDrag, iconClose, iconPlus, iconChevronDown } from '../components.js';
+import { topBar, navBar, avatarImg, combinedGameResults, wireCombinedGameResults, iconCamera, iconDrag, iconClose, iconPlus, iconChevronDown, iconSearch } from '../components.js';
 import { esc, toast, qs, qsa, debounce, placeholderCover, igdbSized, enableSwipeToDismiss } from '../utils.js';
 import { changePassword, changeEmail, signOut } from '../auth.js';
 import { openAvatarCropModal } from './avatar-crop.js';
@@ -17,7 +17,12 @@ export function renderSettingsView(root) {
   root.innerHTML = topBar('Settings', { back: true }) + `
     <div class="view-body settings2" id="settings-body">
 
-      <section class="set-account">
+      <label class="settings-search" aria-label="Search settings">
+        ${iconSearch()}
+        <input id="settings-search" type="search" autocomplete="off" placeholder="Search settings">
+      </label>
+
+      <section class="set-account" data-settings-search="profile account name username email bio photo edit">
         <div class="avatar-upload__preview set-account__avatar" id="avatar-preview">${avatarImg(p, 64)}</div>
         <div class="set-account__meta">
           <h2 class="set-account__name">${esc(p.display_name || p.username || 'You')}</h2>
@@ -29,8 +34,14 @@ export function renderSettingsView(root) {
         </label>
       </section>
 
-      <p class="set-group__title">Profile</p>
-      <div class="set-card">
+      <section class="settings-account-hub" data-settings-search="account security personal details email password profile privacy">
+        <span class="settings-account-hub__mark">P</span>
+        <span><b>Your PlayThruu account</b><small>Profile, security and personal details</small></span>
+        <span class="settings-account-hub__chev">›</span>
+      </section>
+
+      <p class="set-group__title">Your account</p>
+      <div class="set-card" data-settings-search="profile display name email bio save">
         <form class="set-form" id="info-form">
           <label class="set-field"><span class="set-field__label">Display name</span><input name="display_name" value="${esc(p.display_name || '')}" maxlength="40" placeholder="Your name"></label>
           <label class="set-field"><span class="set-field__label">Email</span><input name="email" type="email" value="${esc(state.user?.email || '')}" placeholder="you@example.com"></label>
@@ -39,18 +50,18 @@ export function renderSettingsView(root) {
         </form>
       </div>
 
-      <p class="set-group__title">Favourite games <span class="set-group__hint">Top 3</span></p>
-      <div class="set-card set-card--pad">
+      <p class="set-group__title">How you use PlayThruu</p>
+      <div class="set-card set-card--pad" data-settings-search="favourite games favorites top 3">
         <div id="favorites-list" class="favorites-list"><div class="spinner"></div></div>
         <button type="button" class="btn btn--accent btn--block" id="save-favorites" style="display:none">Save favourites</button>
       </div>
 
-      <p class="set-group__title">Connected accounts</p>
-      <div class="set-card set-card--pad">
+      <p class="set-group__title">Connected experiences</p>
+      <div class="set-card set-card--pad" data-settings-search="connected accounts playstation psn library sync">
         <div id="connected-accounts-list"><div class="spinner"></div></div>
       </div>
 
-      <button type="button" class="set-group__toggle" id="notif-group" aria-expanded="false" aria-controls="notif-collapse">
+      <button type="button" class="set-group__toggle" id="notif-group" aria-expanded="false" aria-controls="notif-collapse" data-settings-search="notifications follows likes comments messages sound push">
         <span>Notifications</span>
         <span class="set-group__chev">${iconChevronDown()}</span>
       </button>
@@ -86,8 +97,8 @@ export function renderSettingsView(root) {
         </div>
       </div>
 
-      <p class="set-group__title">Privacy</p>
-      <div class="set-card">
+      <p class="set-group__title">Who can see your content</p>
+      <div class="set-card" data-settings-search="privacy comments reviews comment permission anyone friends only me no one">
         <form class="set-form" id="privacy-form">
           <label class="set-field">
             <span class="set-field__label">Who can comment on my reviews</span>
@@ -103,13 +114,13 @@ export function renderSettingsView(root) {
         <p class="set-hint">Controls who's allowed to leave a comment on your reviews.</p>
       </div>
 
-      <p class="set-group__title">Blocked &amp; restricted</p>
-      <div class="set-card set-card--pad">
+      <p class="set-group__title">How others can interact with you</p>
+      <div class="set-card set-card--pad" data-settings-search="blocked restricted block restrict users">
         <div id="moderation-list"><div class="spinner"></div></div>
       </div>
 
-      <p class="set-group__title">Security</p>
-      <div class="set-card">
+      <p class="set-group__title">How you log in</p>
+      <div class="set-card" data-settings-search="security password current password new password log out logout">
         <form class="set-form" id="password-form">
           <label class="set-field"><span class="set-field__label">Current password</span><input name="current" type="password" autocomplete="current-password" required></label>
           <label class="set-field"><span class="set-field__label">New password</span><input name="next" type="password" autocomplete="new-password" required minlength="6"></label>
@@ -119,7 +130,7 @@ export function renderSettingsView(root) {
       </div>
 
       <p class="set-group__title set-group__title--danger">Danger zone</p>
-      <div class="set-card">
+      <div class="set-card" data-settings-search="danger delete account remove diary reviews ratings lists follows">
         <button type="button" class="set-rowbtn set-rowbtn--danger" id="delete-account-btn">Delete my account</button>
         <p class="set-hint">Removes your account and everything attached to it — your diary, reviews, ratings, lists and follows. This cannot be undone.</p>
       </div>
@@ -128,6 +139,22 @@ export function renderSettingsView(root) {
     </div>` + navBar('');
 
   const body = qs('#settings-body', root);
+
+  // Instagram-style settings search: filtering is local and never changes
+  // any saved settings. Category labels follow the visible rows so search
+  // results stay compact rather than leaving empty headings behind.
+  const settingsSearch = qs('#settings-search', body);
+  const searchableSettings = qsa('[data-settings-search]', body);
+  settingsSearch?.addEventListener('input', () => {
+    const query = settingsSearch.value.trim().toLowerCase();
+    searchableSettings.forEach((item) => {
+      item.hidden = !!query && !item.dataset.settingsSearch.includes(query);
+    });
+    qsa('.set-group__title', body).forEach((title) => {
+      const next = title.nextElementSibling;
+      title.hidden = !!query && !!next?.hidden;
+    });
+  });
 
   // ---- notifications ----
   // The switches are painted from the saved prefs, then every change
